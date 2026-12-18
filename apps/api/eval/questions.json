@@ -1,0 +1,9 @@
+[
+  { "question": "How long is the frame warranty?", "expect": { "file": "warranty.md" } },
+  { "question": "Does the warranty cover a broken chain?", "expect": { "file": "warranty.md" } },
+  { "question": "How many days do I have to return a bike?", "expect": { "file": "returns.md" } },
+  { "question": "Who pays return shipping?", "expect": { "file": "returns.md" } },
+  { "question": "Which frame size for someone 182 cm tall?", "expect": { "file": "sizing.md" } },
+  { "question": "What is the stand-over height?", "expect": { "file": "sizing.md" } },
+  { "question": "Do you sell skateboards?", "expect": null }
+]

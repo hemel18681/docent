@@ -1,0 +1,21 @@
+{
+  "name": "docent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI docs chatbot: answers questions from your own documents, with sources.",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "test": "npm test -w apps/api && npm test -w apps/web",
+    "typecheck": "npm run typecheck -w apps/api && npm run typecheck -w apps/web",
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "eval": "npm run eval -w apps/api"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

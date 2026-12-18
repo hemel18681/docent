@@ -1,0 +1,56 @@
+# Everything on your own machine, free: database, local AI models, API and web console.
+#   docker compose up -d db ollama
+#   docker compose exec ollama ollama pull llama3.2:3b
+#   docker compose exec ollama ollama pull nomic-embed-text
+#   docker compose up -d api web      → open http://localhost:3000
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: docent
+      POSTGRES_PASSWORD: docent
+      POSTGRES_DB: docent
+    ports: ['5432:5432']
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U docent']
+      interval: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama
+    ports: ['11434:11434']
+    volumes: [ollama-data:/root/.ollama]
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PORT: 3001
+      VECTOR_STORE: postgres
+      DATABASE_URL: postgres://docent:docent@db:5432/docent
+      AI_PROVIDER: openai-compatible
+      CHAT_BASE_URL: http://ollama:11434/v1
+      CHAT_MODEL: llama3.2:3b
+      EMBEDDING_MODEL: nomic-embed-text
+      EMBEDDING_DIMENSIONS: 768
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me}
+      CORS_ORIGINS: http://localhost:3000
+    ports: ['3001:3001']
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3001
+    environment:
+      # The server side (proxy.ts) reads the widget allow-list over the Docker network.
+      API_INTERNAL_URL: http://api:3001
+    depends_on: [api]
+    ports: ['3000:3000']
+
+volumes:
+  db-data:
+  ollama-data:
