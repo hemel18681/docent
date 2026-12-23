@@ -186,7 +186,7 @@ Free-tier limits change often, so check each provider's current page before rely
 ## Status and roadmap
 
 - Answer quality with real models has not been measured yet: run `npm run eval` with your chosen models and tune chunk size and the score threshold.
-- An earlier version was tested by hand in Chrome; the problems found there are fixed and the missing features built. The new version passes 62 API tests, 33 web tests, the type checks and the production build, but hasn't been clicked through by hand again yet. Check every screen at 1440, 768 and 390 px wide, and the widget on the sample page, before showing the demo.
+- Every screen, the widget and the sample page were clicked through by hand in Chrome at desktop and 390 px widths, with the offline models. Answer quality with a real model, and the full 30-question eval, still need a run before showing the demo.
 - The eval set has 7 of the planned 30 questions, and the prompt-injection test file is still to write (milestone M5).
 - No OCR for scanned PDFs.
 - `npm audit` reports moderate issues in test-only tools (Jest's `glob`); production dependencies report none.

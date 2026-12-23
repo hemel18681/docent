@@ -55,3 +55,21 @@ test('desktop shows the side bar and only narrow screens show the menu button', 
   assert.match(narrow, /\.menu-button \{[^}]*display: inline-flex;/);
   assert.match(narrow, /\.nav\[data-open='true'\] \{[^}]*display: flex;/);
 });
+
+test('every dropdown uses the console arrow, not the browser one', () => {
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+  assert.match(css, /\nselect \{[^}]*appearance: none;[^}]*background-image: url\("data:image\/svg\+xml/);
+  // A `background:` shorthand on a select would wipe the arrow out again.
+  for (const rule of css.match(/[^{}]*\bselect\b[^{}]*\{[^}]*\}/g) ?? []) {
+    assert.doesNotMatch(rule, /\bbackground:/, rule.trim().split('{')[0]);
+  }
+});
+
+test('the Team page is as wide as the other console pages', () => {
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+  for (const block of ['role-guide', 'team-table', 'invite-form', 'password-form', 'invite-link']) {
+    for (const rule of css.match(new RegExp(`[^{}]*\\.${block}\\b[^{}]*\\{[^}]*\\}`, 'g')) ?? []) {
+      assert.doesNotMatch(rule, /max-width/, `.${block} should not be capped`);
+    }
+  }
+});

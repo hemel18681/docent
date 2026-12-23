@@ -7,7 +7,7 @@ import { SourceQuote } from '@/components/answer';
 import { Loader } from '@/components/loader';
 import { ErrorState } from '@/components/states';
 import { ApiError, DocumentRecord, getPassages, Passage } from '@/lib/api';
-import { fileKind, formatSize, formatWhen, plural } from '@/lib/format';
+import { fileKind, formatSize, plural, whenPhrase } from '@/lib/format';
 
 export default function DocumentViewerPage() {
   return (
@@ -43,6 +43,11 @@ function DocumentViewer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+  // The layout's title says "Documents"; name the file once it is known.
+  useEffect(() => {
+    if (data) document.title = `${data.document.filename} | Docent`;
+  }, [data]);
+
   useEffect(() => {
     if (data && passageId) document.getElementById(`passage-${passageId}`)?.scrollIntoView({ block: 'center' });
   }, [data, passageId]);
@@ -71,7 +76,7 @@ function DocumentViewer() {
       <p className="lede">
         {fileKind(doc.filename, doc.mimeType)}, {formatSize(doc.sizeBytes)}
         {doc.pageCount ? `, ${plural(doc.pageCount, 'page')}` : ''}. Split into {plural(passages.length, 'passage')}{' '}
-        that the bot searches. Last read: <time dateTime={doc.updatedAt}>{formatWhen(doc.updatedAt)}</time>.
+        that the bot searches. Last read <time dateTime={doc.updatedAt}>{whenPhrase(doc.updatedAt)}</time>.
       </p>
       {doc.status !== 'ready' && (
         <p className="notice" role="status">

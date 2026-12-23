@@ -6,7 +6,7 @@ import { Loader } from '@/components/loader';
 import { Logo } from '@/components/logo';
 import { PasswordInput } from '@/components/password-input';
 import { adminToken, ApiError, checkPassword, signIn } from '@/lib/api';
-import { formatWhen } from '@/lib/format';
+import { formatUntil } from '@/lib/format';
 
 export default function SignInPage() {
   return (
@@ -55,7 +55,7 @@ function SignIn() {
       router.replace(target);
     } catch (err) {
       if (err instanceof ApiError && err.status === 423 && err.body.lockedUntil) {
-        setError(`This account is locked after too many wrong passwords. Try again after ${formatWhen(err.body.lockedUntil)}, or ask the owner to unlock it.`);
+        setError(`This account is locked after too many wrong passwords. Try again after ${formatUntil(err.body.lockedUntil)}, or ask the owner to unlock it.`);
       } else if (err instanceof ApiError && err.status === 429) {
         setError('Too many wrong sign-ins from this network. Wait 15 minutes, then try again.');
       } else {

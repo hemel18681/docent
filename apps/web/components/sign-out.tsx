@@ -13,17 +13,18 @@ export function SignOut() {
   const { okToLeave, open, me } = useConsole();
   // With no ADMIN_TOKEN there is nothing to sign out of.
   if (open) return null;
+  const who = me.email ? `Signed in as ${me.email}` : 'Signed in with the setup password';
   return (
     <span className="account-links">
       {me.id && !canManageTeam(me.role) && (
-        <Link className="link-button" href="/team" title={`Signed in as ${me.email}`}>
+        <Link className="link-button" href="/team" title={who}>
           Your account
         </Link>
       )}
       <button
         type="button"
         className="link-button sign-out"
-        title={`Signed in as ${me.email}`}
+        title={who}
         onClick={async () => {
           if (!(await okToLeave())) return;
           await signOut();

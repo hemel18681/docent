@@ -17,7 +17,7 @@ import {
   listConversations,
   TurnSource,
 } from '@/lib/api';
-import { formatWhen, plural } from '@/lib/format';
+import { formatWhen, plural, whenPhrase } from '@/lib/format';
 
 const PAGE_SIZE = 25;
 
@@ -100,7 +100,8 @@ export default function ConversationsPage() {
   const shown = page?.conversations.filter((c) => !hidden.has(c.id)) ?? [];
   const open = shown.find((c) => c.id === openId);
   const offset = filters.offset ?? 0;
-  const total = page?.total ?? 0;
+  // Rows waiting to be deleted (Undo still on screen) don't count.
+  const total = Math.max(0, (page?.total ?? 0) - (page?.conversations.length ?? 0) + shown.length);
 
   function toggle(id: string) {
     setSelected((current) => {
@@ -247,7 +248,9 @@ export default function ConversationsPage() {
               <span className="convo-count">
                 {total === 0
                   ? 'No conversations match'
-                  : `${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} of ${total}`}
+                  : shown.length === 0
+                    ? `None left on this page, ${total} in all`
+                    : `${offset + 1}–${offset + shown.length} of ${total}`}
               </span>
               {canEdit && selected.size > 0 && (
                 <button type="button" className="link-button danger" onClick={() => void removeSelected()}>
@@ -328,8 +331,11 @@ export default function ConversationsPage() {
                   Back to all conversations
                 </button>
                 <p>
-                  <SourcePill source={open.source} /> Started <time dateTime={open.startedAt}>{formatWhen(open.startedAt)}</time>,{' '}
-                  {plural(open.turnCount, 'question')}
+                  <SourcePill source={open.source} />
+                  <span>
+                    Started <time dateTime={open.startedAt}>{whenPhrase(open.startedAt)}</time>,{' '}
+                    {plural(open.turnCount, 'question')}
+                  </span>
                 </p>
               </div>
             )}

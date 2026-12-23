@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { askedLine, documentsSummary, fileKind, formatSize, formatWhen, initial, uploadProblem } from './format.ts';
+import { askedLine, documentsSummary, fileKind, formatSize, formatUntil, formatWhen, initial, uploadProblem, whenPhrase } from './format.ts';
 
 test('file sizes and kinds read the way people say them', () => {
   assert.equal(formatSize(8 * 1024), '8 KB');
@@ -48,4 +48,17 @@ test('files the bot cannot read are caught before upload, with a reason', () => 
   assert.match(uploadProblem('notes', 120) ?? '', /can't be added/);
   assert.match(uploadProblem('blank.txt', 0) ?? '', /empty/);
   assert.match(uploadProblem('big.pdf', 12 * 1024 * 1024) ?? '', /12\.0 MB, and files can be up to 10 MB/);
+});
+
+test('says when a lockout ends as a clock time', () => {
+  const now = new Date(2026, 11, 21, 18, 50);
+  assert.equal(formatUntil(new Date(2026, 11, 21, 19, 5), now), '7:05 PM');
+  assert.equal(formatUntil(new Date(2026, 11, 22, 0, 10), now), 'tomorrow at 12:10 AM');
+});
+
+test('relative times read well inside a sentence', () => {
+  const now = new Date(2026, 11, 21, 18, 50);
+  assert.equal(whenPhrase(new Date(2026, 11, 21, 18, 49), now), 'just now');
+  assert.equal(whenPhrase(new Date(2026, 11, 21, 9, 5), now), 'at 9:05 AM');
+  assert.equal(whenPhrase(new Date(2026, 11, 20, 9, 5), now), 'yesterday');
 });

@@ -20,6 +20,7 @@ export default function ChatTestPage() {
   // Below 900 px the source panel is a sheet that slides up when a citation is tapped.
   const [sheetOpen, setSheetOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const sourcesRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
@@ -42,6 +43,19 @@ export default function ChatTestPage() {
       narrow.removeEventListener('change', onChange);
     };
   }, [sheetOpen]);
+
+  // Bring the highlighted sentence into view, so on a phone the sheet doesn't open on the top of a long passage.
+  useEffect(() => {
+    const panel = sourcesRef.current;
+    const mark = panel?.querySelector('mark');
+    if (!panel || !(mark instanceof HTMLElement)) return;
+    const frame = requestAnimationFrame(() => {
+      if (panel.scrollHeight <= panel.clientHeight) return;
+      const top = mark.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
+      panel.scrollTo({ top: Math.max(0, top - panel.clientHeight / 3) });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [sheetOpen, selected, turns.length]);
 
   function showSource(turnId: number, n: number) {
     setSelected({ turnId, n });
@@ -145,7 +159,8 @@ export default function ChatTestPage() {
             )}
           </div>
 
-          {suggestions.length > 0 && (
+          {/* Like the widget, suggestions show until the first question. */}
+          {turns.length === 0 && suggestions.length > 0 && (
             <div className="suggestions" aria-label="Suggested questions">
               {suggestions.map((suggestion) => (
                 <button key={suggestion} type="button" className="chip" disabled={busy} onClick={() => ask(suggestion)}>
@@ -180,7 +195,7 @@ export default function ChatTestPage() {
         </section>
 
         {sheetOpen && <div className="sheet-backdrop" aria-hidden="true" onClick={() => setSheetOpen(false)} />}
-        <aside className="panel sources" aria-label="Sources" data-open={sheetOpen}>
+        <aside ref={sourcesRef} className="panel sources" aria-label="Sources" data-open={sheetOpen}>
           <div className="sources-head">
             <h2>
               {panelTurn && panelSource

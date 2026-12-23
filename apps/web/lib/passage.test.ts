@@ -91,3 +91,16 @@ test('lists only the cited sources, so "1 passage" and "Source 1 of 1" agree', (
   assert.deepEqual(citedSources(sources, [3, 1]), [{ n: 1 }, { n: 3 }]);
   assert.deepEqual(citedSources(sources, []), []);
 });
+
+test('keeps email addresses and decimals inside one sentence', () => {
+  const view = passageView('Email support@northwind.example with photos. It takes 1.5 days.', 'It takes 1.5 days.');
+  assert.equal(view[0].kind, 'paragraph');
+  if (view[0].kind !== 'paragraph') return;
+  assert.deepEqual(
+    view[0].units.map((u) => [u.text, u.marked]),
+    [
+      ['Email support@northwind.example with photos.', false],
+      ['It takes 1.5 days.', true],
+    ],
+  );
+});

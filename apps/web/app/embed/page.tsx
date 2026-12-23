@@ -15,6 +15,14 @@ function HandoffForm({ turn, onDone }: { turn: Turn; onDone: () => void }) {
   const [note, setNote] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');
+  const emailRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // The form opens under the answer, often below the fold of the small widget.
+  useEffect(() => {
+    formRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    emailRef.current?.focus({ preventScroll: true });
+  }, []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -38,9 +46,11 @@ function HandoffForm({ turn, onDone }: { turn: Turn; onDone: () => void }) {
     );
   }
   return (
-    <form className="handoff" onSubmit={onSubmit}>
+    <form ref={formRef} className="handoff" onSubmit={onSubmit}>
+      <p className="handoff-intro">Leave your email and someone from the team will reply.</p>
       <label htmlFor={`handoff-email-${turn.id}`}>Your email</label>
       <input
+        ref={emailRef}
         id={`handoff-email-${turn.id}`}
         type="email"
         required

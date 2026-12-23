@@ -40,6 +40,17 @@ export function formatWhen(value: string | Date, now: Date = new Date()): string
   return date.getFullYear() === now.getFullYear() ? day : `${day}, ${date.getFullYear()}`;
 }
 
+/** A time still to come, such as when a lockout ends: "7:05 PM", or "tomorrow at 7:05 PM". */
+export function formatUntil(value: string | Date, now: Date = new Date()): string {
+  const date = new Date(value);
+  const clock = `${date.getHours() % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${date.getHours() < 12 ? 'AM' : 'PM'}`;
+  if (date.toDateString() === now.toDateString()) return clock;
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  if (date.toDateString() === tomorrow.toDateString()) return `tomorrow at ${clock}`;
+  return `${MONTHS[date.getMonth()]} ${date.getDate()} at ${clock}`;
+}
+
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** "12 documents, all ready" for the side bar, or what still needs a look. */
@@ -62,11 +73,16 @@ export const initial = (name: string) => (name.trim()[0] ?? 'D').toUpperCase();
  */
 export function askedLine(count: number, lastAskedAt: string | Date, now: Date = new Date()): string {
   const times = count === 1 ? 'once' : count === 2 ? 'twice' : `${count} times`;
-  let when = formatWhen(lastAskedAt, now);
-  if (/^(Just|Yesterday)/.test(when)) when = when[0].toLowerCase() + when.slice(1);
-  else if (/^\d{1,2}:\d{2}/.test(when)) when = `at ${when}`;
-  else if (/^[A-Z][a-z]{2} \d/.test(when)) when = `on ${when}`;
-  return `Asked ${times}, last asked ${when}`;
+  return `Asked ${times}, last asked ${whenPhrase(lastAskedAt, now)}`;
+}
+
+/** formatWhen for the middle of a sentence: "just now", "5 min ago", "at 9:05 AM", "yesterday", "on Dec 14". */
+export function whenPhrase(value: string | Date, now: Date = new Date()): string {
+  const when = formatWhen(value, now);
+  if (/^(Just|Yesterday)/.test(when)) return when[0].toLowerCase() + when.slice(1);
+  if (/^\d{1,2}:\d{2}/.test(when)) return `at ${when}`;
+  if (/^[A-Z][a-z]{2} \d/.test(when)) return `on ${when}`;
+  return when;
 }
 
 /** Problems found before a file is sent, so the person hears at once and nothing is uploaded. */

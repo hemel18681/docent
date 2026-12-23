@@ -7,7 +7,7 @@ import { useConsole } from '@/components/console-context';
 import { Loader } from '@/components/loader';
 import { ErrorState } from '@/components/states';
 import { ApiError, deleteDocument, DocumentRecord, DuplicateChoice, reindexDocument, uploadDocument } from '@/lib/api';
-import { askedLine, fileKind, formatSize, formatWhen, uploadProblem } from '@/lib/format';
+import { askedLine, fileKind, formatSize, formatWhen, plural, uploadProblem } from '@/lib/format';
 
 const ACCEPT = '.pdf,.docx,.md,.markdown,.txt';
 const STATUS_LABEL: Record<DocumentRecord['status'], string> = {
@@ -81,7 +81,7 @@ function Documents() {
     setReindexing((current) => new Set([...current].filter((id) => !settled.includes(id))));
     for (const id of settled) {
       const doc = documents.find((d) => d.id === id);
-      if (doc?.status === 'ready') toast({ message: `${doc.filename} was read again. ${doc.chunkCount} passages are ready.`, duration: 5000 });
+      if (doc?.status === 'ready') toast({ message: `${doc.filename} was read again. ${plural(doc.chunkCount, 'passage')} ${doc.chunkCount === 1 ? 'is' : 'are'} ready.`, duration: 5000 });
     }
   }, [documents, reindexing, working, toast]);
 
@@ -383,7 +383,7 @@ function Documents() {
                         {doc.status === 'processing' && <span className="progress" aria-hidden="true" />}
                         {doc.error && <span className="doc-error">{doc.error}</span>}
                       </td>
-                      <td className="hide-small" data-label="Updated">
+                      <td className="hide-small doc-updated" data-label="Updated">
                         <time dateTime={doc.updatedAt ?? doc.createdAt}>{formatWhen(doc.updatedAt ?? doc.createdAt)}</time>
                       </td>
                       {canEdit && (

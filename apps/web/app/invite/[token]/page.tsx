@@ -67,8 +67,8 @@ export default function InvitePage() {
           <form onSubmit={onSubmit} noValidate>
             <h1>Set your password</h1>
             <p className="lede">
-              {invite.name ? `${invite.name}, you` : 'You'} can use this console as{' '}
-              {ROLE_INFO[invite.role].label.toLowerCase()}: {ROLE_INFO[invite.role].can.toLowerCase()}.
+              {invite.name ? `${invite.name}, you're` : "You're"} invited as{' '}
+              {invite.role === 'viewer' ? 'a' : 'an'} {ROLE_INFO[invite.role].label.toLowerCase()}. {ROLE_INFO[invite.role].sentence}
             </p>
             <div className="field">
               <label htmlFor="invite-email">Email</label>

@@ -14,8 +14,9 @@ const words = (text: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter((w) => w.length > 1 && !COMMON.has(w));
 
+/** A full stop only ends a sentence before a space or the end, so "northwind.example" and "1.5" stay whole. */
 function sentences(text: string): string[] {
-  return text.match(/[^.!?\n]+(?:[.!?]+|\n|$)\s*/g) ?? [text];
+  return text.match(/[^\n]+?(?:[.!?]+(?=\s|$)|\n|$)\s*/g) ?? [text];
 }
 
 const CITATIONS = /\[\d{1,2}\]/g;

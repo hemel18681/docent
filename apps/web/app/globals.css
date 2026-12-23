@@ -125,6 +125,9 @@ textarea {
 }
 
 .page {
+  /* Auto margins stop a grid item from stretching, so the width is set here;
+     without it the page shrinks to its content and jumps when results change. */
+  width: 100%;
   max-width: 1280px;
   margin: 0 auto;
   padding: 28px;
@@ -436,6 +439,15 @@ h1 {
 
 .doc-table tr:last-child td {
   border-bottom: 0;
+}
+
+.doc-table .doc-updated,
+.doc-table .numeric {
+  white-space: nowrap;
+}
+
+.doc-table .doc-status {
+  max-width: 280px;
 }
 
 .doc-table .numeric {
@@ -1582,6 +1594,15 @@ button.chip:hover:not(:disabled) {
   .convo-layout {
     grid-template-columns: 1fr;
   }
+  /* The sheet scrolls to the highlighted sentence, so its title and Close stay in view. */
+  .sources .sources-head {
+    position: sticky;
+    top: -16px;
+    z-index: 1;
+    margin: -16px -16px 12px;
+    padding: 16px 16px 8px;
+    background: var(--paper);
+  }
   .settings-side {
     position: static;
   }
@@ -2010,8 +2031,36 @@ button.chip:hover:not(:disabled) {
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-small);
-  background: #fff;
+  background-color: #fff;
   font: inherit;
+}
+.select-field select,
+.team-table select,
+.invite-form select {
+  padding-right: 36px;
+}
+/* Every dropdown uses the console's own arrow: one chevron, centred
+   vertically, 12 px from the right edge, instead of the browser's. */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 36px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2317262a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
+  color: var(--ink);
+  cursor: pointer;
+}
+select:disabled {
+  background-color: var(--ground, #f3f4f1);
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+select::-ms-expand {
+  display: none;
 }
 .convo-toolbar .segmented button {
   padding: 8px 14px;
@@ -2038,9 +2087,6 @@ button.chip:hover:not(:disabled) {
   width: 18px;
   height: 18px;
   accent-color: var(--action);
-}
-.convo-layout {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
 }
 .convo-list-panel {
   min-width: 0;
@@ -2238,6 +2284,8 @@ button.chip:hover:not(:disabled) {
 }
 .team-table {
   width: 100%;
+  /* Fixed columns, so removing or adding a person doesn't shift the others. */
+  table-layout: fixed;
   margin-bottom: 20px;
   border-collapse: collapse;
   border: 1px solid var(--line);
@@ -2255,6 +2303,15 @@ button.chip:hover:not(:disabled) {
   color: var(--muted);
 }
 .team-person strong,
+.team-table th:nth-child(1) {
+  width: 32%;
+}
+.team-table th:nth-child(2) {
+  width: 150px;
+}
+.team-table th:nth-child(3) {
+  width: 26%;
+}
 .team-person span {
   display: block;
   overflow-wrap: anywhere;
@@ -2263,9 +2320,9 @@ button.chip:hover:not(:disabled) {
   font-size: 13px;
   color: var(--muted);
 }
+/* The Team page's blocks take the page's full width, like the other console pages. */
 .invite-form,
 .password-form {
-  max-width: 720px;
   margin-bottom: 20px;
   padding: 20px;
 }
@@ -2352,6 +2409,12 @@ button.chip:hover:not(:disabled) {
   border-radius: var(--radius-small);
   font-size: 16px;
 }
+.handoff-intro {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .handoff-actions {
   display: flex;
   align-items: center;
@@ -2463,6 +2526,9 @@ button.chip:hover:not(:disabled) {
   }
   .invite-fields {
     grid-template-columns: 1fr;
+  }
+  .team-table {
+    table-layout: auto;
   }
   .team-table thead {
     display: none;

@@ -18,7 +18,7 @@ import {
   setTeamRole,
   unlockTeamMember,
 } from '@/lib/api';
-import { formatWhen } from '@/lib/format';
+import { formatUntil, whenPhrase } from '@/lib/format';
 import { canManageTeam, ROLE_INFO, ROLES } from '@/lib/roles';
 
 /** A link the owner copies and sends; Docent sends no email itself. */
@@ -50,9 +50,9 @@ function CopyLink({ label, token, email }: { label: string; token: string; email
 }
 
 function statusText(account: Account): string {
-  if (account.status === 'locked' && account.lockedUntil) return `Locked until ${formatWhen(account.lockedUntil)}`;
+  if (account.status === 'locked' && account.lockedUntil) return `Locked until ${formatUntil(account.lockedUntil)}`;
   if (account.status === 'invited') return 'Invited, no password yet';
-  return account.lastSignInAt ? `Last signed in ${formatWhen(account.lastSignInAt)}` : 'Has not signed in yet';
+  return account.lastSignInAt ? `Last signed in ${whenPhrase(account.lastSignInAt)}` : 'Has not signed in yet';
 }
 
 function TeamList() {
@@ -198,17 +198,32 @@ function TeamList() {
                 </td>
                 <td className="doc-actions">
                   {account.status === 'locked' && (
-                    <button type="button" className="link-button" onClick={() => void run(() => unlockTeamMember(account.id))}>
+                    <button
+                      type="button"
+                      className="link-button"
+                      aria-label={`Unlock ${account.name || account.email}`}
+                      onClick={() => void run(() => unlockTeamMember(account.id))}
+                    >
                       Unlock
                     </button>
                   )}
                   {!self && (
-                    <button type="button" className="link-button" onClick={() => void reset(account)}>
+                    <button
+                      type="button"
+                      className="link-button"
+                      aria-label={`${account.status === 'invited' ? 'New invite link for' : 'Reset password for'} ${account.name || account.email}`}
+                      onClick={() => void reset(account)}
+                    >
                       {account.status === 'invited' ? 'New invite link' : 'Reset password'}
                     </button>
                   )}
                   {!self && !lastOwner && (
-                    <button type="button" className="link-button danger" onClick={() => void remove(account)}>
+                    <button
+                      type="button"
+                      className="link-button danger"
+                      aria-label={`Remove ${account.name || account.email}`}
+                      onClick={() => void remove(account)}
+                    >
                       Remove
                     </button>
                   )}
@@ -254,7 +269,7 @@ function TeamList() {
             </select>
           </div>
         </div>
-        <p className="source-hint">{ROLE_INFO[form.role].label}s can: {ROLE_INFO[form.role].can.toLowerCase()}.</p>
+        <p className="source-hint">{ROLE_INFO[form.role].sentence}</p>
         <button className="button" type="submit" disabled={inviting || !form.email.trim()}>
           {inviting ? 'Making the link…' : 'Make invite link'}
         </button>
