@@ -19,6 +19,7 @@ import { CHAT_MODEL, EMBEDDING_MODEL } from './types';
               apiKey: e.apiKey,
               dimensions: e.dimensions,
               batchSize: e.batchSize,
+              shorten: e.shorten,
             });
       },
     },

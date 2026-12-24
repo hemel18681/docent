@@ -94,4 +94,37 @@ describe('OpenAiCompatibleEmbeddings', () => {
     });
     await expect(embeddings.embed(['a'])).rejects.toThrow(/EMBEDDING_DIMENSIONS/);
   });
+
+  it('shortens longer vectors to unit length when EMBEDDING_SHORTEN is on', async () => {
+    const fetchImpl = async () =>
+      new Response(JSON.stringify({ data: [{ index: 0, embedding: [3, 4, 12, 99] }] }), { status: 200 });
+    const make = (shorten: boolean) =>
+      new OpenAiCompatibleEmbeddings({
+        baseUrl: 'http://x',
+        model: 'e',
+        dimensions: 2,
+        batchSize: 8,
+        shorten,
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      });
+    const [vector] = await make(true).embed(['a']);
+    expect(vector[0]).toBeCloseTo(0.6);
+    expect(vector[1]).toBeCloseTo(0.8);
+    // Off by default: a size mismatch is still an error, so a wrong model is caught early.
+    await expect(make(false).embed(['a'])).rejects.toThrow(/EMBEDDING_DIMENSIONS/);
+  });
+
+  it('never pads a shorter vector', async () => {
+    const fetchImpl = async () =>
+      new Response(JSON.stringify({ data: [{ index: 0, embedding: [1, 2] }] }), { status: 200 });
+    const embeddings = new OpenAiCompatibleEmbeddings({
+      baseUrl: 'http://x',
+      model: 'e',
+      dimensions: 3,
+      batchSize: 8,
+      shorten: true,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    await expect(embeddings.embed(['a'])).rejects.toThrow(/EMBEDDING_DIMENSIONS/);
+  });
 });

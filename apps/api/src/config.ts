@@ -32,6 +32,8 @@ export interface AppConfig {
       apiKey: string | undefined;
       dimensions: number;
       batchSize: number;
+      /** Cut longer vectors to `dimensions` (Matryoshka models such as Gemini's). */
+      shorten: boolean;
     };
   };
   retrieval: {
@@ -51,6 +53,14 @@ export interface AppConfig {
     trustProxy: boolean;
   };
   bot: { id: string; name: string; notFoundMessage: string };
+  /** A public demo: sample documents and a read-only account whose sign-in is published. */
+  demo: {
+    /** Index the files in `docsDir` on start when the bot has no documents yet. */
+    seed: boolean;
+    docsDir: string;
+    /** The shared read-only (viewer) account. Its password can't be changed and it is never locked. */
+    viewer: { email: string; password: string } | undefined;
+  };
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -124,6 +134,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
         apiKey: optional(env, 'EMBEDDING_API_KEY') ?? optional(env, 'CHAT_API_KEY'),
         dimensions: num(env, 'EMBEDDING_DIMENSIONS', provider === 'fake' ? 256 : 768, 1),
         batchSize: num(env, 'EMBEDDING_BATCH_SIZE', 32, 1),
+        shorten: oneOf(env, 'EMBEDDING_SHORTEN', ['true', 'false'] as const, 'false') === 'true',
       },
     },
     retrieval: {
@@ -149,5 +160,23 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
         "I couldn't find that in the documents, so I don't want to guess.",
       ),
     },
+    demo: demoConfig(env),
+  };
+}
+
+function demoConfig(env: NodeJS.ProcessEnv): AppConfig['demo'] {
+  const email = optional(env, 'DEMO_VIEWER_EMAIL')?.toLowerCase();
+  const password = optional(env, 'DEMO_VIEWER_PASSWORD');
+  if (!!email !== !!password) {
+    throw new ConfigError('Set both DEMO_VIEWER_EMAIL and DEMO_VIEWER_PASSWORD, or neither');
+  }
+  if (password && password.length < 10) {
+    throw new ConfigError('DEMO_VIEWER_PASSWORD must be at least 10 characters');
+  }
+  return {
+    seed: oneOf(env, 'DEMO_SEED', ['true', 'false'] as const, 'false') === 'true',
+    // Relative to where the API starts (apps/api), so the default is the repository's sample-docs.
+    docsDir: str(env, 'DEMO_DOCS_DIR', '../../sample-docs'),
+    viewer: email && password ? { email, password } : undefined,
   };
 }

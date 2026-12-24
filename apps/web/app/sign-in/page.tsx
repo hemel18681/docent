@@ -8,6 +8,10 @@ import { PasswordInput } from '@/components/password-input';
 import { adminToken, ApiError, checkPassword, signIn } from '@/lib/api';
 import { formatUntil } from '@/lib/format';
 
+/** Set on a public demo, so visitors can look around with the shared read-only account. */
+const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL ?? '';
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? '';
+
 export default function SignInPage() {
   return (
     <main className="standalone">
@@ -78,6 +82,25 @@ function SignIn() {
     <div className="standalone-card sign-in">
       <Logo />
       <h1>Sign in to your console</h1>
+      {DEMO_EMAIL && DEMO_PASSWORD && (
+        <div className="notice demo-login">
+          <p>
+            This is a public demo. Sign in as <strong>{DEMO_EMAIL}</strong> with the password{' '}
+            <strong>{DEMO_PASSWORD}</strong> to look around. The demo account can read everything but change nothing.
+          </p>
+          <button
+            type="button"
+            className="button quiet small"
+            onClick={() => {
+              setEmail(DEMO_EMAIL);
+              setPassword(DEMO_PASSWORD);
+              setError('');
+            }}
+          >
+            Fill in the demo sign-in
+          </button>
+        </div>
+      )}
       <form onSubmit={onSubmit} noValidate>
         <div className="field">
           <label htmlFor="email">Email</label>

@@ -2558,3 +2558,8 @@ select::-ms-expand {
     flex-direction: row;
   }
 }
+
+/* Public demo: the shared read-only sign-in, shown above the sign-in form. */
+.demo-login p {
+  margin: 0 0 10px;
+}

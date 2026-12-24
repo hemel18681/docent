@@ -88,6 +88,11 @@ export class AuthService implements OnApplicationBootstrap {
     return this.config.bot.id;
   }
 
+  /** The public demo's shared account: its sign-in is published, so nobody may lock or change it. */
+  private isDemoAccount(email: string): boolean {
+    return !!this.config.demo.viewer && this.config.demo.viewer.email === email;
+  }
+
   /** Makes the owner account on first start, with ADMIN_TOKEN as its password. */
   async onApplicationBootstrap(): Promise<void> {
     if (this.open) return;
@@ -152,6 +157,7 @@ export class AuthService implements OnApplicationBootstrap {
       }
       this.failedByAddress.hit(address);
       if (!account) throw this.wrong(null);
+      if (this.isDemoAccount(account.email)) throw this.wrong(null);
       const failed = account.failedSignIns + 1;
       if (failed >= MAX_FAILED_SIGN_INS) {
         const until = new Date(now.getTime() + LOCK_MINUTES * 60_000);
@@ -198,6 +204,9 @@ export class AuthService implements OnApplicationBootstrap {
   async changePassword(principal: Principal, current: string, next: string): Promise<void> {
     if (!principal.accountId) throw new ConflictException('Sign in with your email to change your password.');
     const account = await this.store.getAccount(this.botId, principal.accountId);
+    if (account && this.isDemoAccount(account.email)) {
+      throw new ConflictException("The demo account's password can't be changed.");
+    }
     if (!account || !(await verifyPassword(current, account.passwordHash))) {
       throw new UnauthorizedException({ statusCode: 401, message: 'Your current password is not right.', field: 'current' });
     }

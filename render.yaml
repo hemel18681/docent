@@ -1,0 +1,70 @@
+# Render Blueprint for the public demo API (free web service).
+# New > Blueprint on Render, pick this repository, then paste the three secrets it asks for.
+# The console runs on Vercel (apps/web) with NEXT_PUBLIC_API_URL pointing here.
+services:
+  - type: web
+    name: docent-api
+    runtime: node
+    plan: free
+    region: virginia # next to the Neon database (aws-us-east-1)
+    branch: main
+    buildCommand: npm ci --include=dev --workspace apps/api --include-workspace-root=false && npm run build -w apps/api
+    startCommand: npm run start -w apps/api
+    healthCheckPath: /api/health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - apps/api/**
+        - sample-docs/**
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: VECTOR_STORE
+        value: postgres
+      - key: DATABASE_URL
+        sync: false # Neon connection string (pooled)
+      - key: AI_PROVIDER
+        value: openai-compatible
+      # Answers: Groq free tier.
+      - key: CHAT_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: CHAT_MODEL
+        value: llama-3.3-70b-versatile
+      - key: CHAT_API_KEY
+        sync: false # Groq API key
+      # Search: Gemini embeddings, shortened to 768 values so pgvector can index them.
+      - key: EMBEDDING_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: EMBEDDING_DIMENSIONS
+        value: "768"
+      - key: EMBEDDING_SHORTEN
+        value: "true"
+      - key: EMBEDDING_API_KEY
+        sync: false # Google AI Studio (Gemini) API key
+      # Sign-in: the owner signs in as OWNER_EMAIL with ADMIN_TOKEN (Render makes a random one).
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: OWNER_EMAIL
+        value: owner@docent.dev
+      - key: CORS_ORIGINS
+        value: https://docent-demo.vercel.app
+      - key: TRUST_PROXY
+        value: "true"
+      # Kept low so one visitor can't use up the free model quotas.
+      - key: CHAT_RATE_LIMIT_PER_MINUTE
+        value: "10"
+      - key: BOT_NAME
+        value: Northwind help
+      # Public demo: sample documents on a fresh database, and a published read-only sign-in.
+      - key: DEMO_SEED
+        value: "true"
+      - key: DEMO_VIEWER_EMAIL
+        value: viewer@docent.dev
+      - key: DEMO_VIEWER_PASSWORD
+        value: docent-demo-1

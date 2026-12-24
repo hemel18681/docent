@@ -5,6 +5,7 @@ import { APP_CONFIG, AppConfig } from './config';
 import { DocumentsModule } from './documents/documents.module';
 import { AuthModule } from './auth/auth.module';
 import { ConversationsModule } from './conversations/conversations.module';
+import { DemoModule } from './demo/demo.module';
 import { HealthController } from './health.controller';
 import { SearchModule } from './search/search.module';
 import { SettingsModule } from './settings/settings.module';
@@ -38,6 +39,7 @@ export class AppModule {
         DocumentsModule,
         ChatModule,
         ConversationsModule,
+        DemoModule,
       ],
       controllers: [HealthController],
     };

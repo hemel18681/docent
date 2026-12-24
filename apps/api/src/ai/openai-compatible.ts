@@ -29,11 +29,27 @@ async function failure(response: Response, what: string): Promise<AiProviderErro
   return new AiProviderError(`${what} failed with HTTP ${response.status}: ${detail}`, response.status);
 }
 
+/** Keeps the first `size` values and rescales them to length 1, as Matryoshka models expect. */
+export function shorten(vector: number[], size: number): number[] {
+  const head = vector.slice(0, size);
+  const length = Math.sqrt(head.reduce((sum, value) => sum + value * value, 0));
+  return length > 0 ? head.map((value) => value / length) : head;
+}
+
 export class OpenAiCompatibleEmbeddings implements EmbeddingModel {
   private readonly fetchImpl: typeof fetch;
 
   constructor(
-    private readonly options: ClientOptions & { dimensions: number; batchSize: number },
+    private readonly options: ClientOptions & {
+      dimensions: number;
+      batchSize: number;
+      /**
+       * For models trained to allow shorter vectors (Matryoshka), such as Gemini's embedding models:
+       * a longer vector is cut to `dimensions` and rescaled to length 1, so it fits a smaller
+       * pgvector column (HNSW indexes take at most 2,000 dimensions).
+       */
+      shorten?: boolean;
+    },
   ) {
     this.fetchImpl = options.fetchImpl ?? fetch;
   }
@@ -59,12 +75,16 @@ export class OpenAiCompatibleEmbeddings implements EmbeddingModel {
         throw new AiProviderError(`Expected ${batch.length} embeddings, got ${rows.length}`);
       }
       for (const row of rows) {
-        if (row.embedding.length !== this.dimensions) {
+        let embedding = row.embedding;
+        if (this.options.shorten && embedding.length > this.dimensions) {
+          embedding = shorten(embedding, this.dimensions);
+        }
+        if (embedding.length !== this.dimensions) {
           throw new AiProviderError(
             `Embedding has ${row.embedding.length} dimensions but EMBEDDING_DIMENSIONS is ${this.dimensions}`,
           );
         }
-        vectors.push(row.embedding);
+        vectors.push(embedding);
       }
     }
     return vectors;

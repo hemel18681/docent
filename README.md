@@ -146,12 +146,14 @@ All settings are environment variables; `.env.example` lists them with comments.
 | `AI_PROVIDER` | `openai-compatible` | `fake` for offline demos and tests |
 | `CHAT_BASE_URL`, `CHAT_MODEL`, `CHAT_API_KEY` | Ollama, `llama3.2:3b` | Any OpenAI-compatible API |
 | `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | `nomic-embed-text`, `768` | Changing the model needs a fresh database |
+| `EMBEDDING_SHORTEN` | `false` | `true` for models that allow shorter vectors (Gemini): longer vectors are cut to `EMBEDDING_DIMENSIONS` and rescaled |
 | `ADMIN_TOKEN` | none | Turns sign-in on. It is the owner's password and also works as an API key (`Authorization: Bearer`) |
 | `OWNER_EMAIL` | `owner@docent.local` | The owner's sign-in email |
 | `SESSION_DAYS` | `7` | How long a sign-in lasts |
 | `CHAT_RATE_LIMIT_PER_MINUTE` | `20` | Per visitor; `0` turns it off |
 | `TRUST_PROXY` | `false` | Set `true` behind a host's proxy so the limit sees each visitor |
 | `RETRIEVAL_MIN_VECTOR_SCORE` | `0.3` | Raise it if unrelated questions get answers; check with `npm run eval` |
+| `DEMO_SEED`, `DEMO_VIEWER_EMAIL`, `DEMO_VIEWER_PASSWORD` | off | Public demo: index `sample-docs/` on a fresh database and add a read-only account that can't be locked or changed |
 
 ## Tests
 
@@ -171,6 +173,8 @@ The end-to-end tests build a real two-page PDF, upload it, wait for indexing, ch
 | API | Render free web service or a Hugging Face Docker Space (`apps/api/Dockerfile`) |
 | Database | Neon or Supabase free Postgres (both offer pgvector) |
 | Models | Groq or Gemini free tier, set through `CHAT_BASE_URL` and `CHAT_API_KEY` |
+
+`render.yaml` is a ready Render Blueprint for the API (Groq for answers, Gemini embeddings, Neon Postgres); it asks only for the database URL and the two API keys. On Vercel, set `NEXT_PUBLIC_API_URL` to the Render address, and `NEXT_PUBLIC_DEMO_EMAIL` and `NEXT_PUBLIC_DEMO_PASSWORD` to show the demo sign-in on the sign-in page.
 
 Free-tier limits change often, so check each provider's current page before relying on them. Free API hosts sleep when idle, so the first question after a quiet spell can take a while; say so in client demos. Hosted free tiers may use prompts to improve their models, so use only demo documents there, never a client's private files.
 
