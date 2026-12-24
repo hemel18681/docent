@@ -53,7 +53,7 @@ services:
       - key: OWNER_EMAIL
         value: owner@docent.dev
       - key: CORS_ORIGINS
-        value: https://docent-demo.vercel.app
+        value: https://docent-ai-demo.vercel.app
       - key: TRUST_PROXY
         value: "true"
       # Kept low so one visitor can't use up the free model quotas.
