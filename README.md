@@ -40,7 +40,9 @@ Everything here runs at zero cost: local models through Ollama, or a hosted free
 
 ## Screenshots
 
-Screenshots and a live demo link are coming soon. To see it now, follow the [quick start](#quick-start): it runs locally in a few minutes with no accounts.
+**Live demo:** [docent-ai-demo.vercel.app](https://docent-ai-demo.vercel.app). Try the chat widget on the [sample shop page](https://docent-ai-demo.vercel.app/sample), or sign in to the console with the read-only demo account shown on the sign-in page. It runs on free tiers (Vercel, Render, Neon, Groq, Gemini), so the first request after a quiet spell can take up to a minute while the API wakes up.
+
+Screenshots are coming soon. To run it yourself, follow the [quick start](#quick-start): it runs locally in a few minutes with no accounts.
 
 <!-- Add images to docs/screenshots/ and list them here, for example:
 ![Dashboard](docs/screenshots/dashboard.png) -->

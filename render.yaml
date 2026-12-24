@@ -33,7 +33,7 @@ services:
       - key: CHAT_BASE_URL
         value: https://api.groq.com/openai/v1
       - key: CHAT_MODEL
-        value: llama-3.3-70b-versatile
+        value: openai/gpt-oss-120b # Groq retired llama-3.3-70b-versatile for non-enterprise accounts in Aug 2026
       - key: CHAT_API_KEY
         sync: false # Groq API key
       # Search: Gemini embeddings, shortened to 768 values so pgvector can index them.

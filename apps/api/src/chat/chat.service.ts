@@ -5,7 +5,7 @@ import { CHAT_MODEL, ChatModel } from '../ai/types';
 import { STORE, Store, TurnSource } from '../store/types';
 import { SearchService } from '../search/search.service';
 import { SettingsService } from '../settings/settings.service';
-import { buildMessages, citedSourceNumbers, HistoryTurn } from './prompt';
+import { buildMessages, CitationNormalizer, citedSourceNumbers, HistoryTurn } from './prompt';
 
 export interface ChatSource {
   n: number;
@@ -86,9 +86,17 @@ export class ChatService {
         tone: settings.tone,
         extraInstruction: settings.extraInstruction,
       });
-      for await (const piece of this.model.stream(messages, { signal: input.signal })) {
+      const citations = new CitationNormalizer();
+      for await (const raw of this.model.stream(messages, { signal: input.signal })) {
+        const piece = citations.push(raw);
+        if (!piece) continue;
         answer += piece;
         yield { type: 'token', text: piece };
+      }
+      const rest = citations.flush();
+      if (rest) {
+        answer += rest;
+        yield { type: 'token', text: rest };
       }
     }
 

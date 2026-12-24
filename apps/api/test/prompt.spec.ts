@@ -1,4 +1,4 @@
-import { buildMessages, citedSourceNumbers } from '../src/chat/prompt';
+import { buildMessages, CitationNormalizer, citedSourceNumbers } from '../src/chat/prompt';
 
 describe('prompt', () => {
   const source = {
@@ -42,5 +42,25 @@ describe('prompt', () => {
   it('reads only valid citation numbers', () => {
     expect(citedSourceNumbers('Yes [2]. Also [1][2] and [7] and [0].', 3)).toEqual([1, 2]);
     expect(citedSourceNumbers('No citations here.', 3)).toEqual([]);
+  });
+});
+
+describe('CitationNormalizer', () => {
+  const run = (pieces: string[]) => {
+    const n = new CitationNormalizer();
+    return pieces.map((p) => n.push(p)).join('') + n.flush();
+  };
+
+  test('rewrites 【n】 markers to [n], even when split across pieces', () => {
+    expect(run(['You have 30 days【', '1', '】. Ask【2†L1-L3】 too.'])).toBe('You have 30 days[1]. Ask[2] too.');
+  });
+
+  test('leaves ordinary text and [n] alone', () => {
+    expect(run(['Plain [1] text', ' with 【not a marker】'])).toBe('Plain [1] text with 【not a marker】');
+  });
+
+  test('does not hold back a long run that never closes', () => {
+    const long = '【' + 'x'.repeat(60);
+    expect(run([long])).toBe(long);
   });
 });

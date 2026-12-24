@@ -89,3 +89,51 @@ export function citedSourceNumbers(answer: string, sourceCount: number): number[
   }
   return [...cited].sort((a, b) => a - b);
 }
+
+/**
+ * Some models (gpt-oss, for example) cite as 【1】 or 【1†L3-L5】 instead of [1], even when asked
+ * for square brackets. This rewrites those markers to [1] as the answer streams, holding back a
+ * marker only until it closes, so the widget, the saved transcript and the "answered" count all
+ * see the same [n] form.
+ */
+export class CitationNormalizer {
+  private pending = '';
+
+  /** Feeds one streamed piece and returns the text that is safe to send now. */
+  push(piece: string): string {
+    this.pending += piece;
+    let out = '';
+    for (;;) {
+      const open = this.pending.indexOf('【');
+      if (open === -1) {
+        out += this.pending;
+        this.pending = '';
+        return out;
+      }
+      out += this.pending.slice(0, open);
+      this.pending = this.pending.slice(open);
+      const close = this.pending.indexOf('】');
+      if (close === -1) {
+        // Wait for the rest of the marker, but never hold back long text that isn't one.
+        if (this.pending.length <= 40) return out;
+        out += this.pending[0];
+        this.pending = this.pending.slice(1);
+        continue;
+      }
+      out += normalizeCitationMarkers(this.pending.slice(0, close + 1));
+      this.pending = this.pending.slice(close + 1);
+    }
+  }
+
+  /** Returns whatever is still held back at the end of the stream. */
+  flush(): string {
+    const rest = normalizeCitationMarkers(this.pending);
+    this.pending = '';
+    return rest;
+  }
+}
+
+/** Rewrites 【1】 and 【1†anything】 to [1]; other text is left as it is. */
+export function normalizeCitationMarkers(text: string): string {
+  return text.replace(/【\s*(\d{1,2})\s*(?:†[^】]*)?】/g, '[$1]');
+}
