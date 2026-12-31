@@ -7,7 +7,8 @@ import { Nav } from '@/components/nav';
 import { SignOut } from '@/components/sign-out';
 
 // The chat test is the console's home page. Each other page sets its own title in its layout.tsx.
-export const metadata: Metadata = { title: { default: 'Chat test', template: '%s | Docent' } };
+// The console needs a signed-in account, so it stays out of search; the demo's sign-in page is the way in.
+export const metadata: Metadata = { title: { default: 'Chat test', template: '%s | Docent' }, robots: { index: false, follow: true } };
 
 /** The console: a side bar from 900 px wide; below that, a top bar with a menu button. */
 export default function ConsoleLayout({ children }: { children: React.ReactNode }) {

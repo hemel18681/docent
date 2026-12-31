@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 
-export const metadata: Metadata = { title: 'Sample website' };
+export const metadata: Metadata = {
+  title: 'Sample website with the chat widget',
+  description: 'A made-up shop page with the Docent chat widget on it, as a customer website would add it. Ask it a question and see the answer cite its source.',
+};
 
 /**
  * A made-up shop page with the widget on it, exactly as a customer's website would add it.

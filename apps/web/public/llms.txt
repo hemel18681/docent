@@ -1,0 +1,15 @@
+# Docent
+
+> An AI docs assistant that answers customer questions from your own files, with a citation on every answer. A portfolio project by Asif Uddin Ahmed Hemel, a full-stack engineer working with Node.js, NestJS, Docker and AWS.
+
+You upload help articles, policies or manuals, and Docent answers using only those files. Every answer shows the passage and page it came from, and when the documents don't cover a question it says so instead of guessing. It uses retrieval-augmented generation with hybrid search (vector similarity plus Postgres full-text) and streams answers with citations.
+
+## Pages
+
+- [Live demo sign-in](https://docent-ai-demo.vercel.app/sign-in): the page shows a read-only demo account for the console
+- [Sample website](https://docent-ai-demo.vercel.app/sample): a made-up shop page with the chat widget
+
+## Source and author
+
+- [Source code on GitHub](https://github.com/hemel18681/docent)
+- [Asif Uddin Ahmed Hemel, portfolio](https://hemel18681.netlify.app)
